@@ -3,12 +3,106 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const rateLimit = require("express-rate-limit");
+const { body, validationResult } = require("express-validator");
 
 const router = express.Router();
 
-router.post("/register", async (req, res) => {
+// Registration validation
+const registerValidation = [
+    body("name")
+        .trim()
+        .notEmpty()
+        .withMessage("Name is required")
+        .bail()
+        .isLength({ min: 2, max: 50 })
+        .withMessage("Name must be between 2 and 50 characters"),
+
+    body("email")
+        .trim()
+        .notEmpty()
+        .withMessage("Email is required")
+        .bail()
+        .isEmail()
+        .withMessage("Please provide a valid email address")
+        .normalizeEmail(),
+
+    body("password")
+        .notEmpty()
+        .withMessage("Password is required")
+        .bail()
+        .isLength({ min: 8, max: 128 })
+        .withMessage("Password must be between 8 and 128 characters"),
+];
+
+// Login validation
+const loginValidation = [
+    body("email")
+        .trim()
+        .notEmpty()
+        .withMessage("Email is required")
+        .bail()
+        .isEmail()
+        .withMessage("Please provide a valid email address")
+        .normalizeEmail(),
+
+    body("password")
+        .notEmpty()
+        .withMessage("Password is required"),
+];
+
+// Return validation errors
+const validateRequest = (req, res, next) => {
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+        return res.status(400).json({
+            success: false,
+            message: "Validation failed",
+            errors: errors.array().map((error) => ({
+                field: error.path,
+                message: error.msg,
+            })),
+        });
+    }
+
+    next();
+};
+
+// Limit failed login attempts per IP address
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    skipSuccessfulRequests: true,
+    message: {
+        success: false,
+        message: "Too many login attempts. Please try again after 15 minutes.",
+    },
+});
+
+// Limit registration requests per IP address
+const registerLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many registration attempts. Please try again after 15 minutes.",
+    },
+});
+
+router.post(
+    "/register",
+    registerLimiter,
+    registerValidation,
+    validateRequest,
+    async (req, res) => {
     try {
         const { name, email, password } = req.body;
+        const normalizedEmail = email.trim().toLowerCase();
 
         // Validate required fields
         if (!name?.trim() || !email?.trim() || !password) {
@@ -19,7 +113,6 @@ router.post("/register", async (req, res) => {
         }
 
         // Validate email format
-        const normalizedEmail = email.trim().toLowerCase();
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailPattern.test(normalizedEmail)) {
@@ -53,8 +146,8 @@ router.post("/register", async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 12);
 
         const user = await User.create({
-            name: name.trim(),
-            email: normalizedEmail,
+            name,
+            email,
             password: hashedPassword,
         });
 
@@ -88,7 +181,12 @@ router.post("/register", async (req, res) => {
 });
 
 
-router.post("/login", async (req, res) => {
+router.post(
+    "/login",
+    loginLimiter,
+    loginValidation,
+    validateRequest,
+    async (req, res) => {
     try {
         const { email, password } = req.body;
 

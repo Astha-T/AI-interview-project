@@ -1,4 +1,4 @@
-
+import Dashboard from "./components/Dashboard";
 import { useEffect, useState } from "react";
 import "./App.css";
 
@@ -253,20 +253,28 @@ function App() {
             </section>
 
             {currentUser ? (
-                <section className="auth-card">
-                    <h2>Welcome, {currentUser.name || "User"}!</h2>
-                    <p>Your login was successful.</p>
-                    <p>User ID: {currentUser.userId}</p>
-                    <p>Role: {currentUser.role}</p>
-                    {authMessage && (
-                        <p className="success-message" role="status">
-                            {authMessage}
-                        </p>
-                    )}
-                    <button type="button" onClick={handleLogout}>
-                        Logout
-                    </button>
-                </section>
+
+                <Dashboard
+                    currentUser={currentUser}
+                    totalUsers={totalUsers}
+                    token={token}
+                    onLogout={handleLogout}
+                />
+
+                // <section className="auth-card">
+                //     <h2>Welcome, {currentUser.name || "User"}!</h2>
+                //     <p>Your login was successful.</p>
+                //     <p>User ID: {currentUser.userId}</p>
+                //     <p>Role: {currentUser.role}</p>
+                //     {authMessage && (
+                //         <p className="success-message" role="status">
+                //             {authMessage}
+                //         </p>
+                //     )}
+                //     <button type="button" onClick={handleLogout}>
+                //         Logout
+                //     </button>
+                // </section>
             ) : (
                 <section className="auth-card">
                     <h2>Login</h2>
@@ -297,8 +305,8 @@ function App() {
                             {isLoggingIn
                                 ? "Logging in..."
                                 : isVerifying
-                                  ? "Verifying session..."
-                                  : "Login"}
+                                    ? "Verifying session..."
+                                    : "Login"}
                         </button>
                     </form>
 

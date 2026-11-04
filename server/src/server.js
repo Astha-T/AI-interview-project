@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const authRoutes = require("./routes/authRoutes");
 const authMiddleware = require("./middleware/authMiddleware");
+const interviewRoutes = require("./routes/interviewRoutes");
 const User = require("./models/User");
 const cors = require("cors");
 require("dotenv").config();
@@ -12,6 +13,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
+app.use("/api/interviews", interviewRoutes);
 
 app.get("/api/health", (req, res) => {
     res.json({
