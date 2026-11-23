@@ -1,13 +1,27 @@
 
-function InterviewResults({ interviewConfig, answers, onBackToDashboard }) {
+function InterviewResults({
+    interviewConfig,
+    answers,
+    onBackToDashboard,
+    isPreviousInterview = false,
+}) {
     const totalQuestions = interviewConfig.questionCount;
     const answeredQuestions = answers.length;
 
     return (
         <div className="interview-results">
             <header className="results-header">
-                <h1>Interview Completed!</h1>
-                <p>Great effort! Here's a summary of your interview.</p>
+                <h1>
+                    {isPreviousInterview
+                        ? "Interview Review"
+                        : "Interview Completed!"}
+                </h1>
+
+                <p>
+                    {isPreviousInterview
+                        ? "Review your previously submitted interview answers."
+                        : "Great effort! Here's a summary of your interview."}
+                </p>
             </header>
 
             <section className="results-summary">
@@ -29,9 +43,11 @@ function InterviewResults({ interviewConfig, answers, onBackToDashboard }) {
 
             <section className="results-feedback">
                 <h2>Performance Overview</h2>
+
                 <p>
-                    Your answers have been recorded successfully.
-                    AI-powered evaluation will be available in the next stage.
+                    {isPreviousInterview
+                        ? "These are the answers you submitted during this interview."
+                        : "Your answers have been recorded successfully."}
                 </p>
 
                 <div className="results-placeholder">
@@ -48,11 +64,20 @@ function InterviewResults({ interviewConfig, answers, onBackToDashboard }) {
                 <h2>Answer Review</h2>
 
                 {answers.map((item, index) => (
-                    <div className="answer-review-card" key={index}>
-                        <h3>Question {index + 1}</h3>
-                        <p className="review-question">{item.question}</p>
+                    <div
+                        className="answer-review-card"
+                        key={item.questionNumber || index}
+                    >
+                        <h3>
+                            Question {item.questionNumber || index + 1}
+                        </h3>
+
+                        <p className="review-question">
+                            {item.question}
+                        </p>
 
                         <h4>Your Answer</h4>
+
                         <p className="review-answer">
                             {item.answer || "No answer provided"}
                         </p>

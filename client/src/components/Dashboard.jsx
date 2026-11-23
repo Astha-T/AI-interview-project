@@ -10,6 +10,9 @@ function Dashboard({ currentUser, totalUsers, token, onLogout }) {
     const [interviews, setInterviews] = useState([]);
     const [isLoadingInterviews, setIsLoadingInterviews] = useState(true);
     const [interviewsError, setInterviewsError] = useState("");
+    const [selectedInterview, setSelectedInterview] = useState(null);
+    const [isLoadingSelectedInterview, setIsLoadingSelectedInterview] = useState(false);
+    const [selectedInterviewError, setSelectedInterviewError] = useState("");
     const [showInterviewSetup, setShowInterviewSetup] = useState(false);
     const [interviewConfig, setInterviewConfig] = useState(null);
     const [showInterviewSession, setShowInterviewSession] = useState(false);
@@ -17,6 +20,39 @@ function Dashboard({ currentUser, totalUsers, token, onLogout }) {
     const [completedAnswers, setCompletedAnswers] = useState([]);
     const [isSavingInterview, setIsSavingInterview] = useState(false);
     const [interviewSaveError, setInterviewSaveError] = useState("");
+
+    const handleViewInterview = async (interviewId) => {
+        setIsLoadingSelectedInterview(true);
+        setSelectedInterviewError("");
+        setSelectedInterview(null);
+
+        try {
+            const response = await fetch(
+                `${API_URL}/interviews/${interviewId}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Failed to fetch interview details"
+                );
+            }
+
+            setSelectedInterview(data.data);
+
+        } catch (error) {
+            console.error("Fetch interview details error:", error);
+            setSelectedInterviewError(error.message);
+        } finally {
+            setIsLoadingSelectedInterview(false);
+        }
+    };
 
     const handleStartInterview = (config) => {
         setInterviewConfig(config);
@@ -95,7 +131,29 @@ function Dashboard({ currentUser, totalUsers, token, onLogout }) {
 
     return (
         <>
-            {showInterviewResults ? (
+            {isLoadingSelectedInterview ? (
+                <div className="interview-results">
+                    <h2>Loading interview details...</h2>
+                </div>
+            ) : selectedInterviewError ? (
+                <div className="interview-results">
+                    <h2>Unable to load interview</h2>
+                    <p>{selectedInterviewError}</p>
+                    <button onClick={() => setSelectedInterviewError("")}>
+                        Back to Dashboard
+                    </button>
+                </div>
+            ) : selectedInterview ? (
+                <InterviewResults
+                    interviewConfig={selectedInterview}
+                    answers={selectedInterview.answers || []}
+                    isPreviousInterview={true}
+                    onBackToDashboard={() => {
+                        setSelectedInterview(null);
+                        setSelectedInterviewError("");
+                    }}
+                />
+            ) : showInterviewResults ? (
                 <InterviewResults
                     interviewConfig={interviewConfig}
                     answers={completedAnswers}
@@ -147,7 +205,7 @@ function Dashboard({ currentUser, totalUsers, token, onLogout }) {
                     <section className="dashboard-stats">
                         <div className="dashboard-stat-card">
                             <h3>Total Interviews</h3>
-                            <p>0</p>
+                            <p>{interviews.length}</p>
                             <span>Interviews completed</span>
                         </div>
 
@@ -191,6 +249,15 @@ function Dashboard({ currentUser, totalUsers, token, onLogout }) {
                                     <div
                                         className="recent-interview-item"
                                         key={interview._id}
+                                        onClick={() => handleViewInterview(interview._id)}
+                                        role="button"
+                                        tabIndex={0}
+                                        onKeyDown={(event) => {
+                                            if (event.key === "Enter" || event.key === " ") {
+                                                event.preventDefault();
+                                                handleViewInterview(interview._id);
+                                            }
+                                        }}
                                     >
                                         <h3>{interview.jobRole}</h3>
 
