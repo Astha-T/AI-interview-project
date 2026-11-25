@@ -86,7 +86,7 @@ function Dashboard({ currentUser, totalUsers, token, onLogout }) {
             }
 
             setInterviews((previous) => [data.data, ...previous]);
-
+            setInterviewConfig(data.data);
             setCompletedAnswers(answers);
             setShowInterviewSession(false);
             setShowInterviewResults(true);

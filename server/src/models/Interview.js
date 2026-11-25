@@ -16,6 +16,25 @@ const answerSchema = new mongoose.Schema(
             required: true,
             trim: true,
         },
+        evaluation: {
+            score: {
+                type: Number,
+                min: 0,
+                max: 10,
+            },
+            feedback: {
+                type: String,
+                trim: true,
+            },
+            strengths: {
+                type: [String],
+                default: [],
+            },
+            improvements: {
+                type: [String],
+                default: [],
+            },
+        },
     },
     {
         _id: false,
@@ -68,6 +87,35 @@ const interviewSchema = new mongoose.Schema(
             enum: ["completed"],
             default: "completed",
         },
+        overallEvaluation: {
+            score: {
+                type: Number,
+                min: 0,
+                max: 10,
+            },
+            summary: {
+                type: String,
+                trim: true,
+            },
+            strengths: {
+                type: [String],
+                default: [],
+            },
+            weaknesses: {
+                type: [String],
+                default: [],
+            },
+            suggestions: {
+                type: [String],
+                default: [],
+            },
+        },
+        evaluationStatus: {
+            type: String,
+            enum: ["pending", "completed", "failed"],
+            default: "pending",
+        },
+
         completedAt: {
             type: Date,
             default: Date.now,

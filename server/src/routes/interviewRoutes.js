@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Interview = require("../models/Interview");
 const authMiddleware = require("../middleware/authMiddleware");
+const { evaluateInterview } = require("../services/mockEvaluationService");
 
 const router = express.Router();
 
@@ -38,6 +39,10 @@ router.post("/", authMiddleware, async (req, res) => {
             });
         }
 
+        // Generate mock evaluation
+        const evaluation = evaluateInterview(answers);
+
+        // Save interview with evaluation
         const interview = await Interview.create({
             user: req.user.userId,
             jobRole,
@@ -45,7 +50,9 @@ router.post("/", authMiddleware, async (req, res) => {
             interviewType,
             difficulty,
             questionCount,
-            answers,
+            answers: evaluation.answers,
+            overallEvaluation: evaluation.overallEvaluation,
+            evaluationStatus: evaluation.evaluationStatus,
         });
 
         return res.status(201).json({

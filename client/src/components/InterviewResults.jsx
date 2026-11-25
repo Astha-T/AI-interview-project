@@ -7,6 +7,9 @@ function InterviewResults({
 }) {
     const totalQuestions = interviewConfig.questionCount;
     const answeredQuestions = answers.length;
+    const overallEvaluation = interviewConfig.overallEvaluation;
+    const evaluationStatus = interviewConfig.evaluationStatus;
+    const hasEvaluation = evaluationStatus === "completed" && overallEvaluation;
 
     return (
         <div className="interview-results">
@@ -50,15 +53,63 @@ function InterviewResults({
                         : "Your answers have been recorded successfully."}
                 </p>
 
-                <div className="results-placeholder">
-                    <h3>AI Evaluation Pending</h3>
-                    <p>
-                        Your score, strengths, weaknesses and improvement
-                        suggestions will appear here once AI evaluation
-                        is integrated.
-                    </p>
-                </div>
+                {hasEvaluation ? (
+                    <div className="results-placeholder">
+                        <h3>
+                            Overall Score: {overallEvaluation.score}/10
+                        </h3>
+
+                        <p>{overallEvaluation.summary}</p>
+
+                        <h3>Strengths</h3>
+                        {overallEvaluation.strengths?.length > 0 ? (
+                            <ul>
+                                {overallEvaluation.strengths.map((item, index) => (
+                                    <li key={index}>{item}</li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p>No strengths identified.</p>
+                        )}
+
+                        <h3>Areas to Improve</h3>
+                        {overallEvaluation.weaknesses?.length > 0 ? (
+                            <ul>
+                                {overallEvaluation.weaknesses.map((item, index) => (
+                                    <li key={index}>{item}</li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p>No improvement areas identified.</p>
+                        )}
+
+                        <h3>Suggestions</h3>
+                        {overallEvaluation.suggestions?.length > 0 ? (
+                            <ul>
+                                {overallEvaluation.suggestions.map((item, index) => (
+                                    <li key={index}>{item}</li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p>No suggestions available.</p>
+                        )}
+                    </div>
+                ) : (
+                    <div className="results-placeholder">
+                        <h3>
+                            {evaluationStatus === "failed"
+                                ? "Evaluation Failed"
+                                : "Evaluation Pending"}
+                        </h3>
+                        <p>
+                            {isPreviousInterview
+                                ? "This interview does not have a completed evaluation."
+                                : "Your interview was saved, but evaluation is not available yet."}
+                        </p>
+                    </div>
+                )}
             </section>
+
 
             <section className="answer-review">
                 <h2>Answer Review</h2>
@@ -81,6 +132,50 @@ function InterviewResults({
                         <p className="review-answer">
                             {item.answer || "No answer provided"}
                         </p>
+
+                        {item.evaluation ? (
+                            <div className="answer-evaluation">
+                                <h4>
+                                    Score: {item.evaluation.score}/10
+                                </h4>
+
+                                <p>{item.evaluation.feedback}</p>
+
+                                <h4>Strengths</h4>
+
+                                {item.evaluation.strengths?.length > 0 ? (
+                                    <ul>
+                                        {item.evaluation.strengths.map(
+                                            (strength, strengthIndex) => (
+                                                <li key={strengthIndex}>
+                                                    {strength}
+                                                </li>
+                                            )
+                                        )}
+                                    </ul>
+                                ) : (
+                                    <p>No strengths identified.</p>
+                                )}
+
+                                <h4>Areas to Improve</h4>
+
+                                {item.evaluation.improvements?.length > 0 ? (
+                                    <ul>
+                                        {item.evaluation.improvements.map(
+                                            (improvement, improvementIndex) => (
+                                                <li key={improvementIndex}>
+                                                    {improvement}
+                                                </li>
+                                            )
+                                        )}
+                                    </ul>
+                                ) : (
+                                    <p>No improvement areas identified.</p>
+                                )}
+                            </div>
+                        ) : (
+                            <p>Individual evaluation is not available.</p>
+                        )}
                     </div>
                 ))}
             </section>
