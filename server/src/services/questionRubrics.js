@@ -54,6 +54,54 @@ const questionRubrics = [
                 ],
             },
         ],
+        evaluationGuidance: {
+            fullCreditExpectations: [
+                "Explain function scope for var and block scope for let and const.",
+                "Explain that var can be redeclared and reassigned in the same scope.",
+                "Explain that let can be reassigned but cannot be redeclared in the same scope.",
+                "Explain that const must be initialized and its binding cannot be reassigned.",
+                "Distinguish hoisting from initialization and explain the temporal dead zone for let and const.",
+                "Understand that objects and arrays declared with const can still be mutated.",
+                "Provide accurate examples demonstrating scope and reassignment behavior.",
+            ],
+
+
+            commonMisconceptions: [
+                {
+                    claim: "Claiming that let and const are not hoisted.",
+                    severity: "minor",
+                },
+                {
+                    claim: "Claiming that let and const are initialized with undefined before declaration.",
+                    severity: "minor",
+                },
+                {
+                    claim: "Claiming that const makes objects and arrays deeply immutable.",
+                    severity: "minor",
+                },
+                {
+                    claim: "Claiming that const variables can be declared without initialization.",
+                    severity: "minor",
+                },
+                {
+                    claim: "Claiming that var is block-scoped.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that let can be redeclared in the same lexical scope.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Confusing reassignment with mutation of an object or array.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that const variables can be reassigned after initialization.",
+                    severity: "major",
+                },
+            ],
+
+        },
     },
 
     // 2. React Virtual DOM
@@ -117,11 +165,44 @@ const questionRubrics = [
 
 
         ],
+        evaluationGuidance: {
+            fullCreditExpectations: [
+                "Explain that the virtual DOM is a representation of the UI, not a complete browser DOM clone.",
+                "Explain how React renders elements and reconciles changes between renders.",
+                "Understand that React uses heuristics, including element types and keys, during reconciliation.",
+                "Explain that React commits necessary changes to the host environment, such as the browser DOM.",
+                "Demonstrate a nuanced understanding of performance rather than assuming virtual DOM operations are always faster.",
+            ],
+
+            commonMisconceptions: [
+                {
+                    claim: "Claiming that the virtual DOM is a complete copy of the actual browser DOM.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that React always updates the entire real DOM whenever state changes.",
+                    severity: "major",
+                },
+                {
+                    claim: "Claiming that React does not compare previous and new virtual DOM representations.",
+                    severity: "major",
+                },
+                {
+                    claim: "Claiming that the virtual DOM is always faster than direct DOM manipulation.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that keys are only unique IDs and have no role in reconciliation.",
+                    severity: "moderate",
+                },
+            ],
+        },
     },
 
     // 3. == vs ===
     {
         match: "What is the difference between == and === in JavaScript?",
+
         concepts: [
             {
                 label: "Loose equality",
@@ -129,8 +210,6 @@ const questionRubrics = [
                     "loose equality",
                     "double equals",
                     "double equal",
-                    "loose_equals_operator",
-                    "== allows",
                     "== operator",
                 ],
             },
@@ -140,8 +219,6 @@ const questionRubrics = [
                     "strict equality",
                     "triple equals",
                     "triple equal",
-                    "strict_equals_operator",
-                    "=== compares",
                     "=== operator",
                 ],
             },
@@ -152,10 +229,9 @@ const questionRubrics = [
                     "coerces types",
                     "converts types",
                     "automatic type conversion",
+                    "allows type coercion",
                     "without type conversion",
                     "no type coercion",
-                    "allows type coercion",
-                    "performs type coercion",
                 ],
             },
             {
@@ -163,11 +239,8 @@ const questionRubrics = [
                 keywords: [
                     "compares both type and value",
                     "compares type and value",
-                    "compare type and value",
                     "same type and value",
-                    "both type and value must match",
                     "checks type and value",
-                    "compares both value and type",
                 ],
             },
             {
@@ -176,16 +249,72 @@ const questionRubrics = [
                     "1 == '1'",
                     "1 === '1'",
                     "different results",
-                    "returns true",
-                    "returns false",
+                ],
+            },
+            {
+                label: "NaN equality behavior",
+                keywords: [
+                    "nan is not equal to itself",
+                    "nan === nan is false",
+                    "nan == nan is false",
+                    "nan is never equal to itself",
+                ],
+            },
+            {
+                label: "Object and array reference equality",
+                keywords: [
+                    "compared by reference",
+                    "reference equality",
+                    "same reference",
+                    "objects are compared by reference",
+                    "arrays are compared by reference",
                 ],
             },
         ],
+
+        evaluationGuidance: {
+            fullCreditExpectations: [
+                "Explain that loose equality performs type coercion when required.",
+                "Explain that strict equality does not perform type coercion.",
+                "Correctly distinguish comparisons involving different primitive types.",
+                "Understand that NaN is not equal to itself using either equality operator.",
+                "Understand that objects and arrays are compared by reference, not by their contents.",
+                "Provide accurate examples demonstrating the difference between the operators.",
+            ],
+
+            commonMisconceptions: [
+                {
+                    claim: "Claiming that === performs automatic type conversion, or that == is strict and does not perform type coercion.",
+                    severity: "major",
+                },
+                {
+                    claim: "Claiming that === compares objects by their contents.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that NaN === NaN evaluates to true.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that == always converts both operands into strings.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that === performs automatic type conversion, or that == is strict and does not perform type coercion.",
+                    severity: "major",
+                },
+                {
+                    claim: "Treating all loose equality comparisons as predictable simple conversions without accounting for JavaScript coercion rules.",
+                    severity: "moderate",
+                },
+            ],
+        },
     },
 
     // 4. Express middleware
     {
         match: "Explain the concept of middleware in Express.js.",
+
         concepts: [
             {
                 label: "Request-response cycle",
@@ -204,6 +333,17 @@ const questionRubrics = [
                 ],
             },
             {
+                label: "Request and response objects",
+                keywords: [
+                    "req and res",
+                    "request and response objects",
+                    "modify request",
+                    "modify response",
+                    "req object",
+                    "res object",
+                ],
+            },
+            {
                 label: "Next function",
                 keywords: [
                     "next()",
@@ -213,14 +353,13 @@ const questionRubrics = [
                 ],
             },
             {
-                label: "Request processing",
+                label: "Middleware execution order",
                 keywords: [
-                    "modify request",
-                    "modify request object",
-                    "modify response",
-                    "process request",
-                    "req object",
-                    "res object",
+                    "execution order",
+                    "middleware order",
+                    "registered order",
+                    "runs in order",
+                    "pipeline",
                 ],
             },
             {
@@ -229,11 +368,54 @@ const questionRubrics = [
                     "authentication",
                     "logging",
                     "validation",
-                    "error handling",
                     "authorization",
                 ],
             },
+            {
+                label: "Error-handling middleware",
+                keywords: [
+                    "error handling middleware",
+                    "error-handling middleware",
+                    "four arguments",
+                    "four parameters",
+                    "err, req, res, next",
+                ],
+            },
         ],
+
+        evaluationGuidance: {
+            fullCreditExpectations: [
+                "Explain that middleware executes during the request-response cycle.",
+                "Understand the req, res, and next parameters.",
+                "Explain that middleware can modify request or response objects, end the response, or pass control onward.",
+                "Understand that middleware execution order matters.",
+                "Explain error-handling middleware and its four-argument signature when relevant.",
+                "Provide appropriate practical examples of middleware usage.",
+            ],
+
+            commonMisconceptions: [
+                {
+                    claim: "Claiming that every middleware must call next().",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that middleware always runs after the route handler.",
+                    severity: "major",
+                },
+                {
+                    claim: "Confusing ordinary middleware with error-handling middleware.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that calling next() automatically sends the HTTP response or is interchangeable with sending the response.",
+                    severity: "major",
+                },
+                {
+                    claim: "Ignoring middleware execution order when explaining request processing.",
+                    severity: "moderate",
+                },
+            ],
+        },
     },
 
     // 5. SQL vs NoSQL
@@ -288,6 +470,55 @@ const questionRubrics = [
                 ],
             },
         ],
+        evaluationGuidance: {
+            fullCreditExpectations: [
+                "Explain relational tables versus non-relational data models.",
+                "Explain the difference between fixed or explicitly defined schemas and flexible data models.",
+                "Discuss relationships, joins, or embedded document approaches.",
+                "Explain scalability trade-offs without treating vertical or horizontal scaling as exclusive to either database category.",
+                "Understand that ACID transactions are not exclusive to relational databases.",
+                "Provide relevant database examples when useful.",
+            ],
+
+            commonMisconceptions: [
+                {
+                    claim: "Claiming that SQL databases can only scale vertically.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that NoSQL databases can only scale horizontally.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that NoSQL databases do not support ACID transactions.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that all NoSQL databases always support ACID transactions.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that SQL databases do not use tables or relational structures.",
+                    severity: "major",
+                },
+                {
+                    claim: "Claiming that NoSQL databases have no schema at all.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that NoSQL databases always require fixed schemas.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that NoSQL databases never support joins or relationship-like queries.",
+                    severity: "moderate",
+                },
+                {
+                    claim: "Claiming that NoSQL databases use only relational data models.",
+                    severity: "major",
+                },
+            ],
+        },
     },
 
     // 6. JWT authentication

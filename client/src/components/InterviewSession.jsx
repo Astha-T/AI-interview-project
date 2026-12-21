@@ -3,6 +3,7 @@ import { useState } from "react";
 
 function InterviewSession({
     interviewConfig,
+    questions,
     onComplete,
     onExit,
     isSaving,
@@ -11,29 +12,8 @@ function InterviewSession({
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [answer, setAnswer] = useState("");
     const [answers, setAnswers] = useState([]);
-
-    // Temporary sample questions.
-    // Later, these will come from our AI backend.
-    const questions = [
-        "What is the difference between var, let, and const in JavaScript?",
-        "Explain how React's virtual DOM works.",
-        "What is the difference between == and === in JavaScript?",
-        "Explain the concept of middleware in Express.js.",
-        "What is the difference between SQL and NoSQL databases?",
-        "Explain how JWT authentication works.",
-        "What are React hooks? Explain useState and useEffect.",
-        "What is the difference between authentication and authorization?",
-        "Explain the event loop in Node.js.",
-        "What is the purpose of MongoDB indexing?",
-        "What is the difference between synchronous and asynchronous programming?",
-        "Explain the use of promises and async/await in JavaScript.",
-        "What is the difference between props and state in React?",
-        "How does Express.js handle HTTP requests?",
-        "What are indexes in MongoDB, and why are they useful?"
-    ];
-
-    const totalQuestions = interviewConfig.questionCount;
-    const currentQuestion = questions[currentQuestionIndex];
+    const totalQuestions = questions.length;
+    const currentQuestion = questions[currentQuestionIndex]?.question;
 
     const handleNextQuestion = () => {
         if (!answer.trim()) {
@@ -46,7 +26,8 @@ function InterviewSession({
             {
                 questionNumber: currentQuestionIndex + 1,
                 question: currentQuestion,
-                answer: answer.trim()
+                answer: answer.trim(),
+                questionRubric: questions[currentQuestionIndex].questionRubric,
             }
         ];
 

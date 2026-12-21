@@ -16,6 +16,9 @@ function Dashboard({ currentUser, totalUsers, token, onLogout }) {
     const [showInterviewSetup, setShowInterviewSetup] = useState(false);
     const [interviewConfig, setInterviewConfig] = useState(null);
     const [showInterviewSession, setShowInterviewSession] = useState(false);
+    const [generatedQuestions, setGeneratedQuestions] = useState([]);
+    const [isGeneratingQuestions, setIsGeneratingQuestions] = useState(false);
+    const [questionGenerationError, setQuestionGenerationError] = useState("");
     const [showInterviewResults, setShowInterviewResults] = useState(false);
     const [completedAnswers, setCompletedAnswers] = useState([]);
     const [isSavingInterview, setIsSavingInterview] = useState(false);
@@ -54,13 +57,55 @@ function Dashboard({ currentUser, totalUsers, token, onLogout }) {
         }
     };
 
-    const handleStartInterview = (config) => {
-        setInterviewConfig(config);
-        setCompletedAnswers([]);
-        setShowInterviewResults(false);
-        setShowInterviewSetup(false);
-        setShowInterviewSession(true);
+
+    const handleStartInterview = async (config) => {
+        setQuestionGenerationError("");
+        setIsGeneratingQuestions(true);
+        setGeneratedQuestions([]);
+
+        try {
+            const response = await fetch(
+                `${API_URL}/interviews/generate-questions`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify(config),
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Failed to generate interview questions"
+                );
+            }
+
+            if (
+                !Array.isArray(data.data?.questions) ||
+                data.data.questions.length !== config.questionCount
+            ) {
+                throw new Error("Invalid questions received from server");
+            }
+
+            setInterviewConfig(config);
+            setCompletedAnswers([]);
+            setGeneratedQuestions(data.data.questions);
+            setShowInterviewResults(false);
+            setShowInterviewSetup(false);
+            setShowInterviewSession(true);
+
+        } catch (error) {
+            console.error("Question generation error:", error);
+            setQuestionGenerationError(error.message);
+        } finally {
+            setIsGeneratingQuestions(false);
+        }
     };
+
 
     const handleInterviewComplete = async (answers) => {
         setIsSavingInterview(true);
@@ -168,6 +213,7 @@ function Dashboard({ currentUser, totalUsers, token, onLogout }) {
             ) : showInterviewSession ? (
                 <InterviewSession
                     interviewConfig={interviewConfig}
+                    questions={generatedQuestions}
                     onComplete={handleInterviewComplete}
                     isSaving={isSavingInterview}
                     saveError={interviewSaveError}
@@ -177,10 +223,33 @@ function Dashboard({ currentUser, totalUsers, token, onLogout }) {
                     }}
                 />
             ) : showInterviewSetup ? (
-                <InterviewSetup
-                    onStartInterview={handleStartInterview}
-                    onCancel={() => setShowInterviewSetup(false)}
-                />
+                <>
+                    {isGeneratingQuestions ? (
+                        <div className="interview-results">
+                            <h2>Generating Your Interview Questions...</h2>
+                            <p>
+                                AI is preparing questions based on your selected
+                                role, experience, and difficulty. Please wait.
+                            </p>
+                        </div>
+                    ) : (
+                        <>
+                            {questionGenerationError && (
+                                <div className="error-message" role="alert">
+                                    {questionGenerationError}
+                                </div>
+                            )}
+
+                            <InterviewSetup
+                                onStartInterview={handleStartInterview}
+                                onCancel={() => {
+                                    setQuestionGenerationError("");
+                                    setShowInterviewSetup(false);
+                                }}
+                            />
+                        </>
+                    )}
+                </>
             ) : (
                 <div className="dashboard">
                     <header className="dashboard-header">
